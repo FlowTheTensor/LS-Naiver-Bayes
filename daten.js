@@ -52,7 +52,7 @@ const SZENARIEN = {
     untertitel: "Drei Sensoren, drei Werkstückfarben · Naiver Bayes · Sensorfehler inklusive",
     klassen: [
       { name: "rot", farbe: [200, 30, 58] },
-      { name: "schwarz", farbe: [40, 40, 38] },
+      { name: "schwarz", farbe: FARBE.teilSchwarz },
       { name: "silber", farbe: [120, 135, 150] },
     ],
     merkmale: ["Induktiv (Metall)", "Optisch (hell)", "Farbsensor (rot)"],

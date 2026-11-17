@@ -107,6 +107,7 @@ Das nutzt mehr Information („Das Wort *Meeting* kommt **nicht** vor“) und ka
 | Klick auf die Klasse in der Trainingstabelle | Klasse dieser Zeile wechseln |
 | Klick auf ein Merkmal der neuen Eingabe | Merkmal an/aus |
 | Maus auf eine Wahrscheinlichkeit | die zugehörigen Trainingsdaten leuchten auf |
+| Mond / Sonne oben rechts | dunkles oder helles Farbschema; die Wahl wird im Browser gespeichert und gilt für alle Lernsituationen |
 
 **Einstellungen:** Laplace-Glättung, Tempo, fehlende Merkmale einrechnen. Unter der Tabelle: „+ Zeile anhängen“ und „− letzte Zeile löschen“. In der Kopfzeile stellt „Daten zurücksetzen“ die Original-Trainingsdaten wieder her, „CSV speichern“ lädt die Daten herunter (z. B. für Excel oder Python). Das Feld unten rechts zeigt den Satz von Bayes mit den Zahlen der gewinnenden Klasse.
 
@@ -135,6 +136,7 @@ Das nutzt mehr Information („Das Wort *Meeting* kommt **nicht** vor“) und ka
 | `ui.js` | Knöpfe, Kästchen, Auswahllisten |
 | `sketch.js` | Ablauf, Zeichnen, Erklärtexte |
 | `assets/logo-jps.png` | Logo der Jakob-Preh-Schule |
+| `assets/logo-jps-hell.png` | Logo in Weiß für das dunkle Farbschema |
 | `libraries/p5.min.js` | p5.js (lokal, damit die Seite auch offline läuft) |
 
 Ein weiteres Beispiel lässt sich ergänzen, indem man in `daten.js` einen Eintrag in `SZENARIEN` hinzufügt (Klassen mit Farbe, Merkmale, Trainingszeilen als 1/0, neue Eingabe, Wörter für die Texte). Es erscheint dann automatisch als weiterer Reiter in der Beispiel-Leiste.
@@ -151,6 +153,7 @@ Am einfachsten in VS Code mit der Erweiterung **Live Server**: Rechtsklick auf `
 - Fehler in `draw()` werden abgefangen und als Hinweis angezeigt, statt das Programm einzufrieren.
 - Alle Wahrscheinlichkeiten werden auch als Bruch angezeigt, damit man sie direkt mit den gezählten Trainingsdaten vergleichen kann.
 - `basis.js` ist in allen KI-Klassifikations-Seiten (Logistische Regression, kNN, Naiver Bayes, Entscheidungsbaum) identisch.
+- **Farbschema hell/dunkel:** Alle Farben stehen in zwei Paletten (`FARBE_HELL`, `FARBE_DUNKEL`); `FARBE` enthält die aktive Palette und wird beim Umschalten in place überschrieben. Die CSS-Variablen in `style.css` wechseln über die Klasse `dunkelmodus` am `<html>`-Element. Die Wahl steht im `localStorage` unter `jps-lernsituationen-farbschema` (ohne Speicher gilt die Systemeinstellung). Im dunklen Schema zeigt die Kopfzeile `assets/logo-jps-hell.png`.
 
 ## Lizenz
 
@@ -171,5 +174,5 @@ Vorschlag für die Namensnennung: *„KI-Klassifikation · Naiver Bayes“ von C
 | Bestandteil | Rechte |
 |---|---|
 | `libraries/p5.min.js` | [p5.js](https://p5js.org), GNU LGPL 2.1 |
-| `assets/logo-jps.png` | Logo der Jakob-Preh-Schule – alle Rechte bei der Schule |
+| `assets/logo-jps.png`, `assets/logo-jps-hell.png` | Logo der Jakob-Preh-Schule – alle Rechte bei der Schule |
 | Schriften Quicksand, Inter, JetBrains Mono | über Google Fonts eingebunden, SIL Open Font License 1.1 |

@@ -297,7 +297,7 @@ function zeichneHaken(v, cx, cy, leuchtet) {
   textStyle(BOLD);
   textSize(16);
   textAlign(CENTER, CENTER);
-  fill(...(v ? FARBE.gruen : [190, 184, 175]));
+  fill(...(v ? FARBE.gruen : FARBE.neutral));
   text(v ? "✓" : "✗", cx, cy);
   textStyle(NORMAL);
 }
@@ -446,7 +446,7 @@ function zeichneZelle(cx, cy, z1, z2, z3, null0, markiert, breite) {
   const w = breite || 84;
   if (null0 || markiert) {
     noStroke();
-    fill(...(markiert ? [...FARBE.senf, 60] : [251, 225, 230]));
+    fill(...(markiert ? [...FARBE.senf, 60] : FARBE.rotFlaeche));
     rect(cx - w / 2, cy - 25, w, 50, 6);
   }
   noStroke();
@@ -604,7 +604,7 @@ function zeichneNeuPanel() {
     const hover = maus(x, y, cw, 34);
     stroke(...(an ? FARBE.gruen : FARBE.linie));
     strokeWeight(hover ? 2.4 : 1.4);
-    fill(...(an ? [228, 241, 233] : FARBE.flaeche));
+    fill(...(an ? FARBE.gruenFlaeche : FARBE.flaeche));
     rect(x, y, cw, 34, 17);
     noStroke();
     fill(...(an ? FARBE.gruen : FARBE.blass));

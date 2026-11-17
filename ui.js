@@ -10,8 +10,8 @@ function erstelleUi() {
   erstelleHuelle();
   erstelleBeispielReiter(szenarioWechseln);
 
-  ui.zuruecksetzen = knopf(1250, 12, 170, "Daten zurücksetzen", datenZuruecksetzen, "kopf");
-  ui.csv = knopf(1428, 12, 148, "CSV speichern", csvSpeichern, "kopf");
+  ui.zuruecksetzen = knopf(1210, 12, 170, "Daten zurücksetzen", datenZuruecksetzen, "kopf");
+  ui.csv = knopf(1388, 12, 148, "CSV speichern", csvSpeichern, "kopf");
 
   // --- unter der Tabelle -----------------------------------------------------
   ui.plus = knopf(40, 830, 190, "+ Zeile anhängen", zeileAnhaengen);
