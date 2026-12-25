@@ -10,9 +10,9 @@ Erstellt für den Unterricht an der Jakob-Preh-Schule ([bsnes.de](https://www.bs
 
 ## Worum geht es?
 
-Die Merkmale sind hier keine Messwerte, sondern **ja/nein-Angaben** (✓/✗): Kommt ein Wort in der Mail vor? Schaltet ein Sensor? Zu jeder Zeile der Trainingsdaten ist die richtige Klasse bekannt (das „Label“). Aus diesen Daten wird gezählt – mehr „Training“ braucht der naive Bayes nicht. Er ist deshalb schnell, braucht wenig Daten und ist bis heute ein klassischer Spam-Filter.
+Die Merkmale sind in den ersten drei Beispielen keine Messwerte, sondern **ja/nein-Angaben** (✓/✗): Kommt ein Wort in der Mail vor? Schaltet ein Sensor? Zu jeder Zeile der Trainingsdaten ist die richtige Klasse bekannt (das „Label“). Aus diesen Daten wird gezählt – mehr „Training“ braucht der naive Bayes nicht. Er ist deshalb schnell, braucht wenig Daten und ist bis heute ein klassischer Spam-Filter.
 
-In der roten **Beispiel-Leiste** unter der Kopfzeile stehen drei Beispiele zur Verfügung. Reiter 1 ist das Beispiel aus dem Skript (Kap. 5.2), die anderen beiden kommen aus der Industrie. Die Trainingsdaten lassen sich per Klick verändern: ✓/✗ umschalten, Klasse wechseln, Zeilen anhängen oder löschen.
+In der roten **Beispiel-Leiste** unter der Kopfzeile stehen vier Beispiele zur Verfügung. Reiter 1 ist das Beispiel aus dem Skript (Kap. 5.2), die anderen drei kommen aus der Industrie. Die Beispiele 1 bis 3 arbeiten mit ja/nein-Angaben, Beispiel 4 mit Messwerten. Die Trainingsdaten lassen sich per Klick verändern: ✓/✗ umschalten, Klasse wechseln, Zeilen anhängen oder löschen.
 
 ### 1. Skript · Spam-Filter (Standard)
 
@@ -54,6 +54,24 @@ Störmeldungen aus dem Instandhaltungs-System sollen automatisch dem richtigen G
 | Zischendes Geräusch, Druck fällt ab | Pneumatik |
 
 **Neue Störmeldung:** enthält „Druck“ und „Geräusch“. Ein Geräusch kann von allem kommen – erst die Kombination mit „Druck“ macht es eindeutig: Pneumatik (mit Laplace-Glättung 61,5 %).
+
+### 4. Messwerte · Glockenkurven
+
+Die Sortierstation liefert jetzt Zahlen: Spannung des induktiven Sensors in Volt und Reflexion in Prozent. 40 Werkstücke aus Kunststoff, Aluminium und Stahl. Zählen hilft hier nicht, weil kaum ein Messwert zweimal genau gleich vorkommt. Stattdessen beschreibt der Klassifikator jede Klasse je Messwert durch **Mittelwert μ** und **Streuung σ**, also durch eine Glockenkurve (Gaußscher Naiver Bayes).
+
+| Schritt | Was man sieht |
+|---|---|
+| ① P(Klasse) | wie viele Teile jede Klasse hat |
+| ② Mittelwert | die Punkte wandern auf beide Achsen, dort entstehen μ und σ |
+| ③ Glockenkurven | je Klasse eine Kurve an jeder Achse, dazu Ellipsen im Diagramm |
+| ④ Neues Teil | von seinen Messwerten geht es zu den Kurven, die Höhen werden abgelesen und multipliziert |
+| ⑤ Normieren | Wahrscheinlichkeit je Klasse |
+
+Das neue Werkstück lässt sich mit der Maus ziehen oder über zwei Regler einstellen. Ein weiterer Regler verändert die Streuung der Sensoren, ein Kästchen färbt die Entscheidungsflächen ein. Auf jeder Achse überlappen sich zwei Klassen; erst beide Messwerte zusammen trennen alle drei.
+
+$$p(x \mid K) = \frac{1}{\sigma \sqrt{2\pi}} \, e^{-\frac{(x-\mu)^2}{2\sigma^2}}$$
+
+Die Kurvenhöhe ist eine Dichte, keine Wahrscheinlichkeit. Für den Vergleich der Klassen genügt sie, nach dem Normieren stehen echte Wahrscheinlichkeiten da.
 
 ## Der naive Bayes-Klassifikator
 
@@ -99,13 +117,14 @@ Das nutzt mehr Information („Das Wort *Meeting* kommt **nicht** vor“) und ka
 
 | Aktion | Wirkung |
 |---|---|
-| Beispiel-Leiste (Reiter 1–3) | Spam-Filter, Sortierstation oder Störmeldungen |
+| Beispiel-Leiste (Reiter 1–4) | Spam-Filter, Sortierstation, Störmeldungen oder Messwerte |
 | **→** oder „Schritt“ | nächster Schritt: P(Klasse) · Zählen · P(Merkmal\|Klasse) · Neue Eingabe · Normieren |
 | **Leertaste** oder „Automatisch“ | bis zum Ende durchlaufen lassen / anhalten |
 | **R** oder „Neu starten“ | wieder von vorne, gleiche Daten |
 | Klick auf ✓/✗ in der Trainingstabelle | Merkmal dieser Zeile umschalten |
 | Klick auf die Klasse in der Trainingstabelle | Klasse dieser Zeile wechseln |
 | Klick auf ein Merkmal der neuen Eingabe | Merkmal an/aus |
+| Ziehen im Diagramm (Beispiel 4) | das neue Werkstück verschieben |
 | Maus auf eine Wahrscheinlichkeit | die zugehörigen Trainingsdaten leuchten auf |
 | Mond / Sonne oben rechts | dunkles oder helles Farbschema; die Wahl wird im Browser gespeichert und gilt für alle Lernsituationen |
 
@@ -122,7 +141,9 @@ Das nutzt mehr Information („Das Wort *Meeting* kommt **nicht** vor“) und ka
 - **Wie naiv ist naiv?** Bei der Sortierstation hängen „optisch hell“ und „Farbe rot“ zusammen. Warum ist die Unabhängigkeitsannahme hier falsch – und warum funktioniert der Klassifikator trotzdem oft gut?
 - **Störmeldungen:** Eine eigene Störmeldung ausdenken, die Wörter anklicken und vorhersagen lassen. Stimmt das Gewerk?
 - **Grenzen:** Was fehlt, wenn nur gezählt wird, *ob* ein Wort vorkommt, aber nicht wie oft oder in welcher Reihenfolge?
-- **Weiterarbeit:** Daten als CSV speichern und in Python mit `sklearn.naive_bayes.BernoulliNB` nachrechnen.
+- **Glockenkurven:** Im Beispiel „Messwerte“ zuerst nur eine Achse ansehen: Welche zwei Klassen kann der Sensor allein nicht sicher unterscheiden?
+- **Schlechte Sensoren:** Streuung auf das Doppelte stellen. Was passiert mit den Kurven, und wo wird die Entscheidung unsicher?
+- **Weiterarbeit:** Daten als CSV speichern und in Python mit `sklearn.naive_bayes.BernoulliNB` nachrechnen (Beispiel 4: `GaussianNB`).
 
 ## Dateien
 
@@ -131,8 +152,9 @@ Das nutzt mehr Information („Das Wort *Meeting* kommt **nicht** vor“) und ka
 | `index.html` | Seite, bindet Schriften, p5.js und die Skripte ein |
 | `style.css` | Gestaltung im Corporate Design der Schule |
 | `basis.js` | gemeinsame Grundlage aller KI-Klassifikations-Seiten (Layout, Farben, Kopfzeile, Beispiel-Leiste, UI-Helfer) |
-| `daten.js` | alle drei Beispiele (Klassen, Merkmale, Trainingszeilen, neue Eingabe, Texte) |
+| `daten.js` | alle vier Beispiele (Klassen, Merkmale, Trainingszeilen, neue Eingabe, Texte) |
 | `bayes.js` | der Algorithmus – Zählen, P(Merkmal\|Klasse), Laplace-Glättung, Bayes – reines JavaScript, ohne p5 |
+| `glocken.js` | Beispiel 4: Mittelwert, Streuung, Glockenkurven, eigenes Diagramm |
 | `ui.js` | Knöpfe, Kästchen, Auswahllisten |
 | `sketch.js` | Ablauf, Zeichnen, Erklärtexte |
 | `assets/logo-jps.png` | Logo der Jakob-Preh-Schule |

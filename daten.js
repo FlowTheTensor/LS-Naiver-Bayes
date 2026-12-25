@@ -19,6 +19,12 @@
 //    Störmeldungen aus dem Instandhaltungs-System. Welche Wörter kommen in
 //    der Meldung vor? → Ist es ein Fall für Mechanik, Elektrik oder Pneumatik?
 //
+//  Beispiel "messwerte":
+//    Sortierstation mit Messwerten statt ✓/✗ (induktiver Sensor in Volt,
+//    Reflexion in Prozent). Statt zu zählen, beschreibt der Klassifikator jede
+//    Klasse durch Mittelwert und Streuung (Glockenkurve), siehe glocken.js.
+//    → Kunststoff, Aluminium oder Stahl?
+//
 //  Jede Zeile: { k: Klasse, m: [1/0 je Merkmal], text: Beschreibung (optional) }
 // =============================================================================
 
@@ -105,6 +111,33 @@ const SZENARIEN = {
     wort: { einzahl: "Meldung", mehrzahl: "Meldungen", neu: "Neue Störmeldung", merkmal: "Wort", vorkommen: "kommt vor" },
     csvDatei: "stoermeldungen_instandhaltung.csv",
   },
+
+  messwerte: {
+    name: "Messwerte · Glockenkurven",
+    titel: "Messwerte · Sortierstation",
+    untertitel: "Zahlen statt ✓/✗ · Gaußscher Naiver Bayes · eine Glockenkurve je Klasse und Merkmal",
+    messwerte: true, // eigene Darstellung, siehe glocken.js
+    klassen: [
+      { name: "Kunststoff", farbe: FARBE.senf },
+      { name: "Aluminium", farbe: FARBE.blau },
+      { name: "Stahl", farbe: FARBE.akzent },
+    ],
+    merkmale: [
+      { name: "Induktiver Sensor", einheit: "V", min: 0, max: 10, gitter: 1, stellen: 1, csv: "induktiv_v" },
+      { name: "Reflexion", einheit: "%", min: 0, max: 100, gitter: 10, stellen: 0, csv: "reflexion_prozent" },
+    ],
+    kurz: ["Induktiv", "Reflexion"],
+    // je Klasse: Mittelwert und Streuung beider Merkmale, Anzahl
+    wolken: [
+      { mx: 2.2, sx: 0.7, my: 42, sy: 9, n: 16 },
+      { mx: 5.3, sx: 0.75, my: 74, sy: 7, n: 12 },
+      { mx: 7.2, sx: 0.75, my: 41, sy: 9, n: 12 },
+    ],
+    startwert: 20261225,
+    neu: [6.2, 60],
+    wort: { einzahl: "Werkstück", mehrzahl: "Werkstücke", neu: "Neues Werkstück", merkmal: "Messwert", vorkommen: "gemessen" },
+    csvDatei: "messwerte_sortierstation.csv",
+  },
 };
 
 // aktives Beispiel – wird mit setzeSzenario() umgeschaltet
@@ -116,5 +149,8 @@ function setzeSzenario(schluessel) {
 
 // Kopie der Trainingsdaten (sie lassen sich per Klick verändern)
 function kopiereDaten() {
+  if (SZ.messwerte) {
+    return glockenDaten(1);
+  }
   return SZ.zeilen.map((z, i) => ({ id: i + 1, k: z.k, m: z.m.slice(), text: z.text || "" }));
 }

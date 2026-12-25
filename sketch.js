@@ -2,16 +2,18 @@
 //  KI-Klassifikation · Naiver Bayes
 //  Aus Trainingsdaten mit Merkmalen (✓/✗) und bekannter Klasse werden
 //  Wahrscheinlichkeiten gezählt. Eine neue Eingabe bekommt die Klasse mit der
-//  größten Wahrscheinlichkeit – drei Beispiele zur Auswahl:
+//  größten Wahrscheinlichkeit – vier Beispiele zur Auswahl:
 //    - Skript 5.2: Spam-Filter mit den Wörtern Geld, Gewinn, Meeting, Projekt
 //    - Sortierstation: drei Sensoren → rotes, schwarzes, silbernes Werkstück
 //    - Instandhaltung: Wörter in Störmeldungen → Mechanik, Elektrik, Pneumatik
+//    - Messwerte: Sensorwerte in Volt und Prozent → eine Glockenkurve je Klasse
 // =============================================================================
 //
 //  Dateien
 //    basis.js        gemeinsame Grundlage (Layout, Farben, Kopfzeile, UI-Helfer)
-//    daten.js        Trainingsdaten der drei Beispiele
+//    daten.js        Trainingsdaten der vier Beispiele
 //    bayes.js        der Algorithmus (Zählen, P(Merkmal|Klasse), Bayes)
+//    glocken.js      Beispiel „Messwerte“: Glockenkurven statt Zählen
 //    ui.js           Knöpfe, Kästchen, Auswahllisten
 //    sketch.js       Ablauf, Zeichnen, Erklärungen (diese Datei)
 //
@@ -25,6 +27,7 @@
 //    R         neu starten
 //    Klick     auf ✓/✗ oder die Klasse in der Trainingstabelle: Daten ändern
 //    Klick     auf ein Merkmal der neuen Eingabe: an/aus
+//    Ziehen    im Beispiel „Messwerte“: das neue Werkstück verschieben
 //    Maus      auf eine Wahrscheinlichkeit: zugehörige Trainingsdaten leuchten
 // =============================================================================
 
@@ -89,6 +92,10 @@ function draw() {
     logik();
     zonen = [];
     zeichneRahmen(() => {
+      if (SZ.messwerte) {
+        zeichneGlocken();
+        return;
+      }
       zeichneStatusZeile(statusText());
       zeichneDatenPanel();
       zeichneErklaerung();
@@ -124,6 +131,7 @@ function szenarioLaden(id) {
   setzeSzenario(id);
   daten = kopiereDaten();
   eingabe = SZ.neu.slice();
+  rauschen = 1;
   neuStarten();
 }
 
@@ -137,6 +145,7 @@ function szenarioWechseln(id) {
 function datenZuruecksetzen() {
   daten = kopiereDaten();
   eingabe = SZ.neu.slice();
+  rauschen = 1;
   zeigeHinweis("Trainingsdaten und neue Eingabe wie im Original.");
 }
 
@@ -157,12 +166,14 @@ function zeileLoeschen() {
 function neuStarten() {
   laufAuto = false;
   stufe = 0;
+  stufeT0 = millis();
 }
 
 function schritt() {
   letzterSchritt = millis();
   if (stufe < 5) {
     stufe++;
+    stufeT0 = millis();
   }
 }
 
@@ -191,6 +202,9 @@ function zaehlung() {
 }
 
 function bewertung() {
+  if (SZ.messwerte) {
+    return glockenBewertung(eingabe);
+  }
   return bewerte(zaehlung(), eingabe, laplace, auchFehlende);
 }
 
@@ -792,6 +806,10 @@ function mousePressed() {
   if (laufAuto) {
     return;
   }
+  if (SZ.messwerte) {
+    glockenZiehen(true);
+    return;
+  }
   const z = zoneUnterMaus();
   if (!z || !z.klick) {
     return;
@@ -803,6 +821,16 @@ function mousePressed() {
   } else if (z.art === "eingabe") {
     eingabe[z.j] = 1 - eingabe[z.j];
   }
+}
+
+function mouseDragged() {
+  if (SZ.messwerte) {
+    glockenZiehen(false);
+  }
+}
+
+function mouseReleased() {
+  ziehtNeu = false;
 }
 
 function keyPressed() {
@@ -830,6 +858,10 @@ function keyPressed() {
 // Daten als CSV speichern (z. B. für Orange: Naive Bayes-Widget)
 // =============================================================================
 function csvSpeichern() {
+  if (SZ.messwerte) {
+    glockenCsv();
+    return;
+  }
   const kopf = ["nr", "klasse"].concat(SZ.kurz.map((w) => w.toLowerCase()));
   const zeilen = [kopf.join(";")];
   for (const r of daten) {

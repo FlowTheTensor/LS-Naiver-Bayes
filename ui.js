@@ -44,6 +44,64 @@ function erstelleUi() {
     auchFehlende = an;
     zeigeHinweis(an ? "Jetzt zählt auch, welche Merkmale NICHT vorkommen. Das Ergebnis weicht vom Skript-Rechenweg ab." : "Nur Merkmale, die vorkommen, gehen ins Produkt ein (Rechenweg wie im Skript).");
   });
+
+  // --- nur im Beispiel „Messwerte“ (glocken.js) --------------------------------
+  ui.flaechen = kaestchen(876, 380, 270, "Entscheidungsflächen einfärben", flaechenAn, (an) => {
+    flaechenAn = an;
+  });
+  ui.rauschText = platziere(createSpan("Streuung der Sensoren"), 876, 418, 170);
+  ui.rauschen = platziere(createSlider(0.6, 2, rauschen, 0.05), 1050, 422, 260);
+  ui.rauschen.input(() => rauschenSetzen(Number(ui.rauschen.value())));
+  ui.rauschen.changed(() => ui.rauschen.elt.blur());
+  ui.rauschWert = platziere(createSpan(""), 1322, 418, 240);
+  ui.neuX = [];
+  ui.neuWert = [];
+  SZENARIEN.messwerte.merkmale.forEach((m, j) => {
+    const x = 876 + j * 350;
+    ui.neuX.push(platziere(createSpan(SZENARIEN.messwerte.kurz[j]), x, 534, 76));
+    const r = platziere(createSlider(m.min, m.max, SZENARIEN.messwerte.neu[j], Math.pow(10, -m.stellen)), x + 80, 538, 170);
+    r.input(() => {
+      eingabe[j] = Number(r.value());
+    });
+    r.changed(() => r.elt.blur());
+    ui.neuX.push(r);
+    ui.neuWert.push(platziere(createSpan(""), x + 262, 534, 70));
+  });
+}
+
+// Ein- und Ausblenden (die Beispiele brauchen verschiedene Bedienelemente)
+function zeige(el, an) {
+  const wert = an ? "" : "none";
+  if (el.elt.style.display !== wert) {
+    el.elt.style.display = wert;
+  }
+}
+
+function aktualisiereGlockenUi() {
+  const an = !!SZ.messwerte;
+  for (const el of [ui.flaechen, ui.rauschText, ui.rauschen, ui.rauschWert, ...ui.neuX, ...ui.neuWert]) {
+    zeige(el, an);
+  }
+  for (const el of [ui.plus, ui.minus, ui.laplace, ui.fehlende]) {
+    zeige(el, !an);
+  }
+  if (!an) {
+    return;
+  }
+  if (ui.flaechen.checked() !== flaechenAn) {
+    ui.flaechen.checked(flaechenAn);
+  }
+  if (Number(ui.rauschen.value()) !== rauschen) {
+    ui.rauschen.value(rauschen);
+  }
+  beschrifte(ui.rauschWert, rauschen < 0.95 ? "genauer als normal" : rauschen > 1.05 ? `${fKomma(rauschen, 2)}-fach` : "normal");
+  SZ.merkmale.forEach((m, j) => {
+    const r = ui.neuX[2 * j + 1];
+    if (Number(r.value()) !== eingabe[j]) {
+      r.value(eingabe[j]);
+    }
+    beschrifte(ui.neuWert[j], `<b>${messText(eingabe[j], j)}</b>`);
+  });
 }
 
 // wird in jedem Frame aufgerufen
@@ -52,7 +110,10 @@ function aktualisiereUi() {
   klasse(ui.auto, "primaer", !laufAuto);
   klasse(ui.auto, "dunkel", laufAuto);
 
-  const texte = ["① P(Klasse) ▶ (→)", "② Zählen ▶ (→)", "③ P(Merkmal|Klasse) ▶", "④ Neue Eingabe ▶ (→)", "⑤ Normieren ▶ (→)", "Fertig ✓"];
+  aktualisiereGlockenUi();
+  const texte = SZ.messwerte
+    ? ["① P(Klasse) ▶ (→)", "② Mittelwert ▶ (→)", "③ Glockenkurven ▶", "④ Neues Teil ▶ (→)", "⑤ Normieren ▶ (→)", "Fertig ✓"]
+    : ["① P(Klasse) ▶ (→)", "② Zählen ▶ (→)", "③ P(Merkmal|Klasse) ▶", "④ Neue Eingabe ▶ (→)", "⑤ Normieren ▶ (→)", "Fertig ✓"];
   beschrifte(ui.schritt, texte[stufe]);
   sperre(ui.schritt, laufAuto || stufe >= 5);
   sperre(ui.auto, stufe >= 5);
